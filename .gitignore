@@ -1,0 +1,17 @@
+# Ambientes virtuais e cache do Python
+/.venv/
+/venv/
+__pycache__/
+*.py[cod]
+
+# Configurações locais de editores
+/.idea/
+/.vscode/
+
+# Backups automáticos do Blender
+*.blend[0-9]*
+
+# Variáveis de ambiente locais
+.env
+.env.*
+!.env.example
