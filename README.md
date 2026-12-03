@@ -76,10 +76,11 @@ Nos dois sistemas, escolha a pasta pelo número no terminal. Por exemplo, escolh
 | --- | --- |
 | `cardapio.py` | Lista as subpastas com modelos OBJ e abre a seleção no visualizador |
 | `main.py` | Entrada, janela e controles |
-| `ajuda.py` | Tela de comandos |
-| `cena.py` | Renderização, matrizes de modelo, visão e projeção (MVP), sombreadores e teste de profundidade |
-| `camera.py` | Órbita suave, voo livre e enquadramento com base nos limites da cena |
-| `modelos.py` | Leitura de OBJ e MTL e envio das malhas à GPU |
+| `visualizador/ajuda.py` | Tela de comandos |
+| `visualizador/cena.py` | Renderização, matrizes de modelo, visão e projeção (MVP), sombreadores e teste de profundidade |
+| `visualizador/camera.py` | Órbita suave, voo livre e enquadramento com base nos limites da cena |
+| `visualizador/modelos.py` | Leitura de OBJ e MTL e envio das malhas à GPU |
+| [doc/_resumoTeorico.md](doc/_resumoTeorico.md) | Anotações sobre o pipeline gráfico, a câmera e a iluminação |
 
 O programa abre a cena com os objetos nas posições exportadas. A lanterna acompanha a direção da câmera nos dois modos e soma uma luz difusa com atenuação pela distância à iluminação da cena. O voo livre permite atravessar paredes e móveis.
 

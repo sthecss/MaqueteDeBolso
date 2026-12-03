@@ -3,7 +3,7 @@ import numpy as np
 from OpenGL import GL
 from OpenGL.GL.shaders import compileProgram, compileShader
 
-from modelos import Modelo, carregarObj
+from .modelos import Modelo, carregarObj
 
 codigoSombreadorVertices = """
 #version 330 core

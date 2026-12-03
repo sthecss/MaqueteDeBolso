@@ -2,7 +2,7 @@
 
 O visualizador pega uma malha exportada do Blender e a desenha em OpenGL. Uso a bola para observar as normais e o efeito da luz. No quarto, consigo demonstrar a profundidade passando a câmera entre os móveis e ver a lanterna clarear a superfície para a qual estou olhando.
 
-Forma nativa e organizada de rodar:
+Na raiz do projeto, abra o cardápio com:
 ```bash
 .venv/bin/python cardapio.py
 ```
@@ -19,16 +19,16 @@ Forma de chamar a main e rodar um objeto isolado:
 
 | Arquivo | O que guardar na cabeça |
 | --- | --- |
-| [cardapio.py](cardapio.py) | Lista as subpastas de `assets` que têm OBJ e abre o visualizador com a escolha do terminal. |
-| [main.py](main.py) | Abre a janela, lê os arquivos escolhidos e coordena os controles e o laço de quadros. |
-| [ajuda.py](ajuda.py) | Prepara a tela de comandos com Pygame e a desenha como uma textura em OpenGL. |
-| [modelos.py](modelos.py) | Lê OBJ/MTL, monta os vértices e envia a malha à GPU. |
-| [camera.py](camera.py) | Calcula onde a câmera está, para onde olha e como enquadra a cena. |
-| [cena.py](cena.py) | Liga câmera e modelos ao OpenGL. Prepara os sombreadores e desenha cada quadro. |
-| [quartoLowPoly.blend](assets/quarto/quartoLowPoly.blend), [quartoLowPoly.obj](assets/quarto/quartoLowPoly.obj) e [quartoLowPoly.mtl](assets/quarto/quartoLowPoly.mtl) | Arquivo editável, geometria exportada e materiais do quarto. |
-| [bola.blend](assets/testeBola/bola.blend), [bola.obj](assets/testeBola/bola.obj) e [bola.mtl](assets/testeBola/bola.mtl) | Versão editável, malha e material de teste. `newmtl Azul` nomeia o material e `Kd 0.14 0.52 0.92` dá a cor difusa RGB. |
-| [requirements.txt](requirements.txt) | Lista as dependências. NumPy cuida das matrizes e dos vetores, Pygame cuida da janela e dos controles, PyOpenGL expõe as chamadas do OpenGL ao Python. |
-| [README.md](README.md) | Instruções de instalação, exportação do Blender, execução e controles. |
+| [cardapio.py](../cardapio.py) | Lista as subpastas de `assets` que têm OBJ e abre o visualizador com a escolha do terminal. |
+| [main.py](../main.py) | Abre a janela, lê os arquivos escolhidos e coordena os controles e o laço de quadros. |
+| [ajuda.py](../visualizador/ajuda.py) | Prepara a tela de comandos com Pygame e a desenha como uma textura em OpenGL. |
+| [modelos.py](../visualizador/modelos.py) | Lê OBJ/MTL, monta os vértices e envia a malha à GPU. |
+| [camera.py](../visualizador/camera.py) | Calcula onde a câmera está, para onde olha e como enquadra a cena. |
+| [cena.py](../visualizador/cena.py) | Liga câmera e modelos ao OpenGL. Prepara os sombreadores e desenha cada quadro. |
+| [quartoLowPoly.blend](../assets/quarto/quartoLowPoly.blend), [quartoLowPoly.obj](../assets/quarto/quartoLowPoly.obj) e [quartoLowPoly.mtl](../assets/quarto/quartoLowPoly.mtl) | Arquivo editável, geometria exportada e materiais do quarto. |
+| [bola.blend](../assets/testeBola/bola.blend), [bola.obj](../assets/testeBola/bola.obj) e [bola.mtl](../assets/testeBola/bola.mtl) | Versão editável, malha e material de teste. `newmtl Azul` nomeia o material e `Kd 0.14 0.52 0.92` dá a cor difusa RGB. |
+| [requirements.txt](../requirements.txt) | Lista as dependências. NumPy cuida das matrizes e dos vetores, Pygame cuida da janela e dos controles, PyOpenGL expõe as chamadas do OpenGL ao Python. |
+| [README.md](../README.md) | Instruções de instalação, exportação do Blender, execução e controles. |
 
 <br>
 <br>

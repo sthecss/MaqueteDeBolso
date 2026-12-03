@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pygame
 
-from ajuda import Ajuda
-from camera import Camera
-from cena import Cena
+from visualizador.ajuda import Ajuda
+from visualizador.camera import Camera
+from visualizador.cena import Cena
 
 pastaModelos = Path(__file__).resolve().parent / "assets"
 tituloProjeto = "Projeto Três - Maquete de Bolso"
