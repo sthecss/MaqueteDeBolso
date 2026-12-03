@@ -76,7 +76,6 @@ class Cena:
         }
         self.modelos = {nome: Modelo(vertices) for nome, vertices in malhas.items()}
         GL.glEnable(GL.GL_DEPTH_TEST)
-        GL.glClearColor(.075, .128, .155, 1)
 
     def enviarMatriz(self, nome, matriz):    # NumPy armazena em linhas e o OpenGL interpreta a sequência em colunas.
         GL.glUniformMatrix4fv(self.uniformes[nome], 1, GL.GL_FALSE,
@@ -85,6 +84,7 @@ class Cena:
     def desenhar(self, camera, tempo, largura, altura, lanternaLigada=False):
         aspecto = largura / altura
         GL.glViewport(0, 0, largura, altura)
+        GL.glClearColor(.075, .128, .155, 1)
         GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
         GL.glUseProgram(self.programa)
         self.enviarMatriz("matrizVisao", camera.matrizVisao(aspecto))
