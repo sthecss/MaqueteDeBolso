@@ -15,11 +15,14 @@ uniform mat4 matrizVisao;
 uniform mat4 matrizProjecao;
 out vec3 normalMundo;
 out vec3 corMaterial;
+out vec3 posicaoMundo;
 
 void main() {
+    vec4 mundo = matrizModelo * vec4(posicao, 1.0);
+    posicaoMundo = mundo.xyz;
     normalMundo = transpose(inverse(mat3(matrizModelo))) * normal;
     corMaterial = cor;
-    gl_Position = matrizProjecao * matrizVisao * matrizModelo * vec4(posicao, 1.0);
+    gl_Position = matrizProjecao * matrizVisao * mundo;
 }
 """
 
@@ -27,13 +30,29 @@ codigoSombreadorFragmentos = """
 #version 330 core
 in vec3 normalMundo;
 in vec3 corMaterial;
+in vec3 posicaoMundo;
+uniform vec3 posicaoLanterna;
+uniform vec3 frenteLanterna;
+uniform float alcanceLanterna;
+uniform bool lanternaLigada;
 out vec4 pixel;
 
 void main() {
+    vec3 normal = normalize(normalMundo);
     vec3 luz = normalize(vec3(-0.55, 0.95, 0.70));
-    float difusa = max(dot(normalize(normalMundo), luz), 0.0);
+    float difusa = max(dot(normal, luz), 0.0);
     vec3 ambiente = vec3(0.29, 0.32, 0.37);
-    pixel = vec4(corMaterial * (ambiente + 0.71 * difusa), 1.0);
+    vec3 iluminacao = ambiente + 0.71 * difusa;
+    if (lanternaLigada) {
+        vec3 ateLanterna = (posicaoLanterna - posicaoMundo) / alcanceLanterna;
+        float distancia = length(ateLanterna);
+        vec3 direcao = ateLanterna / max(distancia, 0.0001);
+        float cone = smoothstep(0.89, 0.97, dot(-direcao, frenteLanterna));
+        float incidencia = max(dot(normal, direcao), 0.0);
+        float atenuacao = 1.0 / (1.0 + distancia * distancia);
+        iluminacao += vec3(1.0, 0.94, 0.82) * (0.9 * cone * incidencia * atenuacao);
+    }
+    pixel = vec4(corMaterial * iluminacao, 1.0);
 }
 """
 
@@ -52,7 +71,8 @@ class Cena:
         self.programa = compileProgram(sombreadorVertices, sombreadorFragmentos)
         self.uniformes = {
             nome: GL.glGetUniformLocation(self.programa, nome)
-            for nome in ("matrizModelo", "matrizVisao", "matrizProjecao")
+            for nome in ("matrizModelo", "matrizVisao", "matrizProjecao",
+                         "posicaoLanterna", "frenteLanterna", "alcanceLanterna", "lanternaLigada")
         }
         self.modelos = {nome: Modelo(vertices) for nome, vertices in malhas.items()}
         GL.glEnable(GL.GL_DEPTH_TEST)
@@ -62,13 +82,19 @@ class Cena:
         GL.glUniformMatrix4fv(self.uniformes[nome], 1, GL.GL_FALSE,
                               np.ascontiguousarray(matriz.T))
 
-    def desenhar(self, camera, tempo, largura, altura):
+    def desenhar(self, camera, tempo, largura, altura, lanternaLigada=False):
         aspecto = largura / altura
         GL.glViewport(0, 0, largura, altura)
         GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
         GL.glUseProgram(self.programa)
         self.enviarMatriz("matrizVisao", camera.matrizVisao(aspecto))
         self.enviarMatriz("matrizProjecao", camera.matrizProjecao(aspecto))
+        GL.glUniform1i(self.uniformes["lanternaLigada"], lanternaLigada)
+        if lanternaLigada:
+            olho, tras = camera.pose(aspecto)
+            GL.glUniform3f(self.uniformes["posicaoLanterna"], *olho)
+            GL.glUniform3f(self.uniformes["frenteLanterna"], *(-tras))
+            GL.glUniform1f(self.uniformes["alcanceLanterna"], 2.5 * camera.raio)
 
         poses = self.posesEstaticas if self.animacao is None else self.animacao(tempo)
         for nome, matrizModelo in poses:

@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pygame
 
+from ajuda import Ajuda
 from camera import Camera
 from cena import Cena
 
@@ -29,56 +30,98 @@ def abrirJanela(tamanho):
         pygame.display.set_mode(tamanho, modo, vsync=1)
 
 
+def capturarMouse(capturar):
+    pygame.event.set_grab(capturar)
+    pygame.mouse.set_visible(not capturar)
+
+
 def executar(caminhos, descricao, animacao=None):
     abrirJanela((1100, 700))
-    titulo = f"{tituloProjeto} · {descricao} | WASD / setas / arraste · roda do mouse · R"
+    titulo = f"{tituloProjeto} · {descricao} | H: comandos · F: voo livre · L: lanterna · R: reiniciar"
     if animacao is not None:
         titulo += " · espaço pausa"
     pygame.display.set_caption(titulo)
     cena = None
+    ajuda = None
     try:
         cena = Cena(caminhos, animacao)
         camera = Camera(cena.limiteInferior, cena.limiteSuperior)
         relogio = pygame.time.Clock()
         tempo = 0.0
         pausado = False
+        lanternaLigada = False
+        ajudaAberta = False
 
         while True:
             intervalo = min(relogio.tick(90) / 1000, .05)
             for evento in pygame.event.get():
                 if evento.type == pygame.QUIT:
                     return
-                elif evento.type == pygame.KEYDOWN:
+                if evento.type == pygame.KEYDOWN and (
+                    evento.key == pygame.K_h or (ajudaAberta and evento.key == pygame.K_ESCAPE)
+                ):
+                    ajudaAberta = not ajudaAberta
+                    capturarMouse(camera.vooLivre and not ajudaAberta)
+                    continue
+                if ajudaAberta:
+                    continue
+                if evento.type == pygame.KEYDOWN:
                     if evento.key == pygame.K_ESCAPE:
                         return
                     if evento.key == pygame.K_r:
                         camera.reiniciar()
+                        capturarMouse(False)
                         tempo = 0.0
                         pausado = False
-                    elif evento.key == pygame.K_SPACE and animacao is not None:
+                    elif evento.key == pygame.K_f:
+                        largura, altura = pygame.display.get_window_size()
+                        camera.alternarModo(max(largura, 1) / max(altura, 1))
+                        capturarMouse(camera.vooLivre)
+                    elif evento.key == pygame.K_l:
+                        lanternaLigada = not lanternaLigada
+                    elif evento.key == pygame.K_SPACE and animacao is not None and not camera.vooLivre:
                         pausado = not pausado
-                elif evento.type == pygame.MOUSEWHEEL:
+                elif evento.type == pygame.MOUSEWHEEL and not camera.vooLivre:
                     camera.aproximar(evento.y)
-                elif evento.type == pygame.MOUSEMOTION and evento.buttons[0]:
-                    camera.orbitar(-evento.rel[0] * .009, evento.rel[1] * .009)
+                elif evento.type == pygame.MOUSEMOTION:
+                    if camera.vooLivre:
+                        camera.olhar(-evento.rel[0] * .003, evento.rel[1] * .003)
+                    elif evento.buttons[0]:
+                        camera.orbitar(-evento.rel[0] * .009, evento.rel[1] * .009)
+
+            largura, altura = pygame.display.get_window_size()
+            if ajudaAberta:
+                if largura > 0 and altura > 0:
+                    if ajuda is None:
+                        ajuda = Ajuda(animacao is not None)
+                    ajuda.desenhar(largura, altura)
+                    pygame.display.flip()
+                continue
 
             teclas = pygame.key.get_pressed()
             esquerda = teclas[pygame.K_a] or teclas[pygame.K_LEFT]
             direita = teclas[pygame.K_d] or teclas[pygame.K_RIGHT]
             cima = teclas[pygame.K_w] or teclas[pygame.K_UP]
             baixo = teclas[pygame.K_s] or teclas[pygame.K_DOWN]
-            giroHorizontal = (direita - esquerda) * 1.8 * intervalo
-            giroVertical = (cima - baixo) * intervalo
-            camera.orbitar(giroHorizontal, giroVertical)
-            camera.atualizar(intervalo)
+            if camera.vooLivre:
+                descer = teclas[pygame.K_LCTRL] or teclas[pygame.K_RCTRL]
+                rapido = teclas[pygame.K_LSHIFT] or teclas[pygame.K_RSHIFT]
+                camera.voar(direita - esquerda, teclas[pygame.K_SPACE] - descer,
+                            cima - baixo, intervalo, rapido)
+            else:
+                giroHorizontal = (direita - esquerda) * 1.8 * intervalo
+                giroVertical = (cima - baixo) * intervalo
+                camera.orbitar(giroHorizontal, giroVertical)
+                camera.atualizar(intervalo)
             if animacao is not None and not pausado:
                 tempo += intervalo
 
-            largura, altura = pygame.display.get_window_size()
             if largura > 0 and altura > 0:
-                cena.desenhar(camera, tempo, largura, altura)
+                cena.desenhar(camera, tempo, largura, altura, lanternaLigada)
                 pygame.display.flip()
     finally:
+        if ajuda is not None:
+            ajuda.liberar()
         if cena is not None:
             cena.liberar()
         pygame.quit()
