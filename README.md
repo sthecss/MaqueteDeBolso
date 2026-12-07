@@ -2,7 +2,16 @@
 
 Abra cenas do Blender em uma janela OpenGL. A câmera enquadra as malhas pela extensão do conjunto, inclusive se a cena estiver longe da origem. O aplicativo preserva as posições relativas, a escala e as cores difusas dos materiais.
 
-<br><br> 
+<br><br>
+
+## Autores
+
+| Nome | Matrícula | Fotinha | GitHub |
+| :--- | :---: | :---: | :---: |
+| Sthephanny Caroline da Silva Santos | 12211BCC044 | [![Sthephanny](https://github.com/sthecss.png?size=80)](https://github.com/sthecss) | [@sthecss](https://github.com/sthecss)
+| Victor Bertolini de Sousa | 12211BCC050 | [![Victor](https://github.com/VictorBertolini.png?size=80)](https://github.com/VictorBertolini) |  [@VictorBertolini](https://github.com/VictorBertolini)|
+
+<br><br>
 
 ## Instalar e rodar
 
